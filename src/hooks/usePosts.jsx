@@ -1,58 +1,107 @@
-import { useState, useEffect } from 'react';
-// TODO: Exercice 2 - Importer useDebounce
+import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
+import useDebounce from './useDebounce';
 
-/**
- * Hook personnalisé pour gérer les posts du blog
- * @param {Object} options - Options de configuration
- * @param {string} options.searchTerm - Terme de recherche
- * @param {string} options.tag - Tag à filtrer
- * @param {number} options.limit - Nombre d'éléments par page
- * @param {boolean} options.infinite - Mode de chargement infini vs pagination
- * @returns {Object} État et fonctions pour gérer les posts
- */
 function usePosts({ searchTerm = '', tag = '', limit = 10, infinite = true } = {}) {
-  // État local pour les posts
   const [posts, setPosts] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
   
-  // TODO: Exercice 1 - Ajouter les états nécessaires pour la pagination
+  const [total, setTotal] = useState(0);
+  const skipRef = useRef(0);
   
-  // TODO: Exercice 4 - Ajouter l'état pour le post sélectionné
+  const [selectedPost, setSelectedPost] = useState(null);
   
-  // TODO: Exercice 2 - Utiliser useDebounce pour le terme de recherche
+  const debouncedSearchTerm = useDebounce(searchTerm, 500);
   
-  // TODO: Exercice 3 - Utiliser useCallback pour construire l'URL de l'API
-  const buildApiUrl = (skip = 0) => {
-    // Construire l'URL en fonction des filtres
-    return 'https://dummyjson.com/posts';
-  };
+  const buildApiUrl = useCallback((currentSkip = 0) => {
+    let url = 'https://dummyjson.com/posts';
+    
+    if (debouncedSearchTerm) {
+      url += `/search?q=${debouncedSearchTerm}&`;
+    } else if (tag) {
+      url += `/tag/${tag}?`;
+    } else {
+      url += '?';
+    }
+    
+    url += `limit=${limit}&skip=${currentSkip}`;
+    return url;
+  }, [debouncedSearchTerm, tag, limit]);
   
-  // TODO: Exercice 1 - Implémenter la fonction pour charger les posts
-  const fetchPosts = async (reset = false) => {
+  const fetchPosts = useCallback(async (reset = false) => {
     try {
       setLoading(true);
-      // Appeler l'API et mettre à jour les états
+      setError(null);
+      
+      if (reset) {
+        skipRef.current = 0;
+      }
+      
+      const response = await fetch(buildApiUrl(skipRef.current));
+      
+      if (!response.ok) {
+        throw new Error('Erreur lors du chargement des posts');
+      }
+      
+      const data = await response.json();
+      
+      if (reset) {
+        setPosts(data.posts);
+      } else {
+        setPosts(prev => [...prev, ...data.posts]);
+      }
+      
+      setTotal(data.total);
+      skipRef.current += limit;
+      
     } catch (err) {
       setError(err.message);
     } finally {
       setLoading(false);
     }
-  };
+  }, [buildApiUrl, limit]);
   
-  // TODO: Exercice 1 - Utiliser useEffect pour charger les posts quand les filtres changent
+  useEffect(() => {
+    fetchPosts(true);
+  }, [debouncedSearchTerm, tag, fetchPosts]);
   
-  // TODO: Exercice 4 - Implémenter la fonction pour charger plus de posts
+  const loadMore = useCallback(() => {
+    if (!loading && posts.length < total) {
+      fetchPosts(false);
+    }
+  }, [loading, posts.length, total, fetchPosts]);
   
-  // TODO: Exercice 3 - Utiliser useMemo pour calculer les tags uniques
+  const availableTags = useMemo(() => {
+    const tags = posts.flatMap(post => post.tags || []);
+    return [...new Set(tags)];
+  }, [posts]);
   
-  // TODO: Exercice 4 - Implémenter la fonction pour charger un post par son ID
+  const loadPostById = useCallback(async (id) => {
+    try {
+      setLoading(true);
+      setError(null);
+      const response = await fetch(`https://dummyjson.com/posts/${id}`);
+      if (!response.ok) throw new Error('Erreur lors du chargement du post');
+      const data = await response.json();
+      setSelectedPost(data);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
   
   return {
     posts,
     loading,
     error,
-    // Retourner les autres états et fonctions
+    total,
+    hasMore: posts.length < total,
+    loadMore,
+    availableTags,
+    selectedPost,
+    loadPostById,
+    setSelectedPost
   };
 }
 

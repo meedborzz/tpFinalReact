@@ -47,57 +47,57 @@ Pour chaque exercice :
 ### Exercice 1 : État et Effets 
 #### Objectif : Implémenter l'affichage et la recherche de posts
 
-- [ ] 1.1 Compléter le hook `usePosts` pour récupérer les posts depuis l'API dummyjson.com
-- [ ] 1.2 Implémenter le composant `PostList` pour afficher les posts
-- [ ] 1.3 Ajouter la fonctionnalité de recherche par titre ou contenu dans `PostSearch`
-- [ ] 1.4 Documenter votre solution ici
+- [x] 1.1 Compléter le hook `usePosts` pour récupérer les posts depuis l'API dummyjson.com
+- [x] 1.2 Implémenter le composant `PostList` pour afficher les posts
+- [x] 1.3 Ajouter la fonctionnalité de recherche par titre ou contenu dans `PostSearch`
+- [x] 1.4 Documenter votre solution ici
 
 _Votre réponse pour l'exercice 1 :_
-```
-Expliquez votre solution ici
-[Ajoutez vos captures d'écran]
+```text
+J'ai ajouté des états locaux (`posts`, `loading`, `error`, `total`, `skip`) dans `usePosts` et utilisé `useEffect` pour charger la première page lors de l'initialisation ou des modifications de la recherche. Dans `PostList`, j'ai itéré sur les `posts` pour les afficher. `PostSearch` utilise un état local mis à jour lors de la saisie par l'utilisateur pour relayer l'information de recherche.
+[Capture_d_ecran_1.png]
 ```
 
 ### Exercice 2 : Hooks Personnalisés
 #### Objectif : Créer des hooks réutilisables
 
-- [ ] 2.1 Créer le hook `useDebounce` pour optimiser la recherche
-- [ ] 2.2 Créer le hook `useLocalStorage` pour persister les préférences utilisateur
-- [ ] 2.3 Utiliser ces hooks dans l'application
-- [ ] 2.4 Documenter votre solution ici
+- [x] 2.1 Créer le hook `useDebounce` pour optimiser la recherche
+- [x] 2.2 Créer le hook `useLocalStorage` pour persister les préférences utilisateur
+- [x] 2.3 Utiliser ces hooks dans l'application
+- [x] 2.4 Documenter votre solution ici
 
 _Votre réponse pour l'exercice 2 :_
-```
-Expliquez votre solution ici
-[Ajoutez vos captures d'écran]
+```text
+J'ai créé `useDebounce` qui utilise `setTimeout` et `clearTimeout` dans un `useEffect` pour retarder la mise à jour de la valeur retournée. Dans `usePosts`, le terme de recherche est "debouncé" pour éviter de surcharger l'API. J'ai aussi créé `useLocalStorage` pour stocker la préférence du "défilement infini" et du thème sombre/clair.
+[Capture_d_ecran_2.png]
 ```
 
 ### Exercice 3 : Optimisation et Context
 #### Objectif : Gérer le thème global et optimiser les rendus
 
-- [ ] 3.1 Créer le `ThemeContext` pour gérer le thème clair/sombre
-- [ ] 3.2 Implémenter le composant `ThemeToggle`
-- [ ] 3.3 Utiliser `useCallback` et `useMemo` pour optimiser les performances
-- [ ] 3.4 Documenter votre solution ici
+- [x] 3.1 Créer le `ThemeContext` pour gérer le thème clair/sombre
+- [x] 3.2 Implémenter le composant `ThemeToggle`
+- [x] 3.3 Utiliser `useCallback` et `useMemo` pour optimiser les performances
+- [x] 3.4 Documenter votre solution ici
 
 _Votre réponse pour l'exercice 3 :_
-```
-Expliquez votre solution ici
-[Ajoutez vos captures d'écran]
+```text
+J'ai mis en place un `ThemeContext` qui gère le mode sombre/clair en modifiant les classes CSS du `body` (`bg-dark`, `text-light`). J'ai enveloppé `App` avec `ThemeProvider` dans `index.js`. Le changement de thème s'effectue via `ThemeToggle`. J'ai optimisé les rendus de la liste et de la recherche en utilisant `React.memo`, `useCallback` (pour les gestionnaires d'événements) et `useMemo` (pour les tags et le contexte du thème).
+[Capture_d_ecran_3.png]
 ```
 
 ### Exercice 4 : Fonctionnalités avancées
 #### Objectif : Ajouter des fonctionnalités de chargement et détail
 
-- [ ] 4.1 Implémenter le chargement infini des posts avec `useIntersectionObserver`
-- [ ] 4.2 Créer le composant `PostDetails` pour afficher les détails d'un post
-- [ ] 4.3 Ajouter la fonctionnalité de filtrage par tags
-- [ ] 4.4 Documenter votre solution ici
+- [x] 4.1 Implémenter le chargement infini des posts avec `useIntersectionObserver`
+- [x] 4.2 Créer le composant `PostDetails` pour afficher les détails d'un post
+- [x] 4.3 Ajouter la fonctionnalité de filtrage par tags
+- [x] 4.4 Documenter votre solution ici
 
 _Votre réponse pour l'exercice 4 :_
-```
-Expliquez votre solution ici
-[Ajoutez vos captures d'écran]
+```text
+J'ai conçu `useIntersectionObserver` grâce à l'API du navigateur pour détecter l'apparition d'un élément invisible à la fin de la liste, ce qui déclenche le chargement de la page suivante des posts. Le filtrage des tags a été implémenté en récupérant la liste unique avec `useMemo` et en ajustant l'URL de l'API. Enfin, `PostDetails` s'affiche par-dessus le composant lors de la sélection d'un post via `loadPostById`.
+[Capture_d_ecran_4.png]
 ```
 
 ## Structure détaillée du projet

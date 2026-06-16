@@ -1,57 +1,186 @@
-/* Styles pour l'application de blog */
-
-/* Transitions douces pour les changements de thème */
-body, 
-.card, 
-.btn, 
-.form-control, 
-.badge {
-  transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease;
+/* --- Utilities & Glassmorphism --- */
+.glass-card {
+  background: var(--bg-card) !important;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--glass-border) !important;
+  box-shadow: var(--shadow-glass) !important;
+  border-radius: 1rem !important;
+  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.3s ease;
+  overflow: hidden;
+  color: var(--text-main) !important;
 }
 
-/* Hauteur minimale pour assurer une mise en page cohérente */
-.container {
-  min-height: 100vh;
+.text-body {
+  color: var(--text-main) !important;
 }
 
-/* Styles pour les cartes de posts */
-.card {
-  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+.text-muted {
+  color: var(--text-muted) !important;
 }
 
-.card:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
-  transition: transform 0.3s ease, box-shadow 0.3s ease;
+.hover-scale:hover {
+  transform: translateY(-5px);
+  box-shadow: var(--shadow-glass), 0 10px 20px rgba(0,0,0,0.1) !important;
 }
 
-/* Styles pour les badges de tags */
-.badge {
-  font-size: 0.75rem;
-  padding: 0.35em 0.65em;
-  transition: background-color 0.2s ease;
+/* --- Hero Banner --- */
+.hero-banner {
+  background: var(--gradient-primary);
+  border-radius: 1.5rem;
+  padding: 3rem 2rem;
+  color: white;
+  margin-bottom: 2rem;
+  box-shadow: var(--shadow-md);
+  position: relative;
+  overflow: hidden;
 }
 
-.badge:hover {
-  opacity: 0.9;
-  cursor: pointer;
+.hero-banner::after {
+  content: '';
+  position: absolute;
+  top: -50%;
+  left: -50%;
+  width: 200%;
+  height: 200%;
+  background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 60%);
+  transform: rotate(30deg);
+  pointer-events: none;
 }
 
-/* Curseur personnalisé pour les éléments cliquables */
-.post-list .card,
-.badge[onClick] {
-  cursor: pointer;
+/* --- Animations --- */
+.fade-in {
+  animation: fadeIn 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
-/* Styles pour les vignettes de posts */
-.card-title {
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(15px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* --- Badges & Tags --- */
+.badge-custom {
+  background-color: var(--primary-color) !important;
+  color: white !important;
+  padding: 0.4em 0.8em;
+  border-radius: 20px;
+  font-weight: 500;
+  transition: all 0.2s ease;
+}
+
+.badge-custom:hover {
+  background-color: var(--primary-hover) !important;
+  transform: scale(1.05);
+}
+
+/* --- Buttons --- */
+.btn-gradient {
+  background: var(--gradient-primary);
+  color: white !important;
+  border: none;
   font-weight: 600;
-  margin-bottom: 0.75rem;
+  border-radius: 0.75rem;
+  transition: opacity 0.3s ease, transform 0.2s ease;
 }
 
-.card-text {
+.btn-gradient:hover {
+  opacity: 0.9;
+  transform: translateY(-2px);
+}
+
+.btn-glass {
+  background: rgba(255,255,255,0.1);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255,255,255,0.2);
   color: inherit;
-  opacity: 0.8;
+  border-radius: 0.75rem;
+  transition: all 0.3s ease;
+}
+.btn-glass:hover {
+  background: rgba(255,255,255,0.2);
 }
 
-/* TODO: Exercice 3 - Ajouter des styles spécifiques au mode sombre */
+/* --- Form Controls --- */
+.input-glass {
+  background: var(--bg-card) !important;
+  border: 1px solid var(--border-color) !important;
+  color: var(--text-main) !important;
+  border-radius: 0.75rem !important;
+  backdrop-filter: blur(8px);
+  transition: all 0.3s ease;
+}
+.input-glass:focus {
+  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.3) !important;
+  border-color: var(--primary-color) !important;
+}
+
+/* --- Post Details --- */
+.post-cover {
+  height: 250px;
+  width: 100%;
+  background: var(--gradient-primary);
+  border-radius: 1rem 1rem 0 0;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.post-cover h2 {
+  color: white;
+  font-size: 3rem;
+  opacity: 0.5;
+  text-transform: uppercase;
+  font-weight: 800;
+}
+
+/* --- Skeleton Loading --- */
+.skeleton {
+  background: var(--skeleton-bg);
+  background-image: linear-gradient(
+    90deg,
+    var(--skeleton-bg) 0px,
+    var(--skeleton-highlight) 40px,
+    var(--skeleton-bg) 80px
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite linear;
+  border-radius: 4px;
+}
+
+.skeleton-text {
+  height: 1rem;
+  margin-bottom: 0.5rem;
+  border-radius: 0.25rem;
+}
+.skeleton-title {
+  height: 1.5rem;
+  margin-bottom: 1rem;
+  width: 80%;
+}
+.skeleton-badge {
+  height: 1.5rem;
+  width: 4rem;
+  border-radius: 20px;
+  display: inline-block;
+  margin-right: 0.5rem;
+}
+.skeleton-avatar {
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+}
+
+@keyframes shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+/* Toggle Switch Styling */
+.form-switch .form-check-input {
+  width: 2.5em;
+  height: 1.25em;
+}
+.form-switch .form-check-input:checked {
+  background-color: var(--primary-color);
+  border-color: var(--primary-color);
+}
